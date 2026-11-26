@@ -73,7 +73,8 @@ func TestProjectStoresOnKeepProjectsApart(t *testing.T) {
 	for _, dir := range []string{"runs", "settings/secrets", "state/dag-state", "state/queue"} {
 		assert.DirExists(t, filepath.Join(weather, filepath.FromSlash(dir)))
 	}
-	assert.DirExists(t, filepath.Join(cfg.Paths.ProjectsDir, "weather"))
+	assert.Equal(t, filepath.Join(cfg.Paths.ProjectsDir, "weather"), opened["weather"].Paths.DAGsDir)
+	assert.NoDirExists(t, opened["weather"].Paths.DAGsDir, "creating the project makes its DAG directory, not opening its stores")
 	assert.NoDirExists(t, filepath.Join(cfg.Paths.DataDir, "projects", project.DefaultName))
 }
 
