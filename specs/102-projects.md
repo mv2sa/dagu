@@ -739,6 +739,8 @@ Rules:
 ### Scheduling
 
 - One scheduler process schedules every project.
+- Each project's scheduled runs, and the runs waiting in its own queues,
+  start in that project.
 - A project created through any process starts scheduling without a
   restart. A project deleted, marked deleting, or missing is not
   scheduled.

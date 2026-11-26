@@ -222,13 +222,6 @@ func (c *Context) checkProjectDispatch() error {
 	return project.RefuseOtherProject(c.projectName(), project.ErrWorkerRun)
 }
 
-// checkProjectEnqueue refuses to queue a run of a project other than the
-// default one: the scheduler reads only the default project's queues, so
-// the run would never start.
-func (c *Context) checkProjectEnqueue() error {
-	return project.RefuseOtherProject(c.projectName(), project.ErrQueuedRun)
-}
-
 // ownTestFiles keeps the test files that lie in the addressed project's DAG
 // directory and in no project nested in it.
 func (c *Context) ownTestFiles(files []testFileRef) ([]testFileRef, error) {
