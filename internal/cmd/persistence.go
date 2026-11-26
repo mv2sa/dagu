@@ -65,10 +65,16 @@ func openProject(
 // records the projects it releases, until ctx ends. It does nothing while
 // projects are off, since the default project is then the only one.
 func (c *Context) followProjects(ctx context.Context) {
+	runProjectStores(ctx, c.newProjectStoreCache())
+}
+
+// newProjectStoreCache returns the cache that followProjects runs, or nil
+// while projects are off.
+func (c *Context) newProjectStoreCache() *file.ProjectStoreCache {
 	if !c.Config.ProjectsEnabled {
-		return
+		return nil
 	}
-	cache := file.NewProjectStoreCache(
+	return file.NewProjectStoreCache(
 		projectregistry.New(c.Config.Paths.DataDir),
 		c.projectStores,
 		func(ctx context.Context, p project.Project) (*file.ProjectStores, error) {
@@ -76,7 +82,14 @@ func (c *Context) followProjects(ctx context.Context) {
 		},
 		c.serverStores.ProjectReleases,
 	)
-	go cache.Run(ctx)
+}
+
+// runProjectStores runs cache until ctx ends. It does nothing on a nil
+// cache.
+func runProjectStores(ctx context.Context, cache *file.ProjectStoreCache) {
+	if cache != nil {
+		go cache.Run(ctx)
+	}
 }
 
 // newPersistence gathers the stores that commands and services use from

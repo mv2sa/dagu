@@ -177,7 +177,8 @@ func runStartAll(ctx *Context, _ []string) error {
 	warnTestNamedDAGs(serviceCtx)
 
 	// Initialize all services using the signal-aware context
-	scheduler, err := newScheduler(serviceCtx, schedulerDeps)
+	projects := serviceCtx.newProjectStoreCache()
+	scheduler, err := newScheduler(serviceCtx, schedulerDeps, projects)
 	if err != nil {
 		return fmt.Errorf("failed to initialize scheduler: %w", err)
 	}
@@ -245,7 +246,7 @@ func runStartAll(ctx *Context, _ []string) error {
 	// The drain runs alongside the scheduler's and coordinator's shutdown.
 	defer watchCloudAudit(signalCtx, webStopped, auditShipper, ctx.Config.Cloud.AuditDrainTimeout)()
 	defer startCloudAccess(serviceCtx, cloudAccess, server)()
-	serviceCtx.followProjects(serviceCtx)
+	runProjectStores(serviceCtx, projects)
 
 	// WaitGroup to track all services
 	var wg sync.WaitGroup
